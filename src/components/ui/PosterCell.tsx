@@ -4,8 +4,6 @@ import { FadeImg } from "./FadeImg";
 
 interface PosterCellProps {
   title: Title;
-  /** Watched titles sit at reduced opacity. */
-  dimmed: boolean;
   /** Hover/focus border colour (CSS colour). */
   accent: string;
   /** What goes under the poster. */
@@ -19,15 +17,14 @@ const edge =
   "group-hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] group-focus-visible:border-[color-mix(in_srgb,var(--accent)_60%,transparent)]";
 
 /** A poster button: fade-in image (or a placeholder box), hover zoom, accent edge, caption below. */
-export function PosterCell({ title: t, dimmed, accent, caption, onOpen, className = "" }: PosterCellProps) {
+export function PosterCell({ title: t, accent, caption, onOpen, className = "" }: PosterCellProps) {
   return (
     <button
       type="button"
       aria-label={t.title}
-      data-dimmed={dimmed}
       onClick={() => onOpen(t)}
       style={{ "--accent": accent } as CSSProperties}
-      className={`group text-left outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-fg ${dimmed ? "opacity-45" : ""} ${className}`}
+      className={`group text-left outline-none focus-visible:ring-1 focus-visible:ring-fg ${className}`}
     >
       <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-sm bg-white/5">
         {t.poster && (

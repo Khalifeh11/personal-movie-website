@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { defaultDir, defaultDirFor, defaultSort, scopeKey, scopeLabel, scopeTitles, searchTitles, sortTitles } from "./browse";
-import { mk, U } from "./testUtils";
+import { mk } from "./testUtils";
 
 const TODAY = new Date("2026-10-30");
 
@@ -12,25 +12,21 @@ const all = [a, b, c, d];
 const ids = (ts: { id: string }[]) => ts.map((t) => t.id);
 
 test("imdb: desc, nulls last, ties keep input order", () => {
-  expect(ids(sortTitles(all, "imdb", {}))).toEqual(["c", "a", "d", "b"]);
+  expect(ids(sortTitles(all, "imdb"))).toEqual(["c", "a", "d", "b"]);
 });
 test("year: desc, nulls last", () => {
-  expect(ids(sortTitles(all, "year", {}))).toEqual(["a", "b", "c", "d"]);
+  expect(ids(sortTitles(all, "year"))).toEqual(["a", "b", "c", "d"]);
 });
 test("runtime: asc, nulls last", () => {
-  expect(ids(sortTitles(all, "runtime", {}))).toEqual(["d", "c", "a", "b"]);
+  expect(ids(sortTitles(all, "runtime"))).toEqual(["d", "c", "a", "b"]);
 });
 test("added: asc, nulls last", () => {
   const ts = [mk({ id: "a", added: "2017-06-17" }), mk({ id: "b", added: null }), mk({ id: "c", added: "2013-12-14" })];
-  expect(ids(sortTitles(ts, "added", {}))).toEqual(["c", "a", "b"]);
+  expect(ids(sortTitles(ts, "added"))).toEqual(["c", "a", "b"]);
   expect(defaultDir("added")).toBe("asc");
 });
 test("title: asc", () => {
-  expect(ids(sortTitles(all, "title", {}))).toEqual(["b", "a", "d", "c"]);
-});
-test("mine: your rating desc, unrated last", () => {
-  const user = { d: U({ rating: 4.5 }), a: U({ rating: 2 }) };
-  expect(ids(sortTitles(all, "mine", user))).toEqual(["d", "a", "b", "c"]);
+  expect(ids(sortTitles(all, "title"))).toEqual(["b", "a", "d", "c"]);
 });
 test("search is case- and diacritic-insensitive over title and director", () => {
   expect(ids(searchTitles(all, "samour"))).toEqual(["c"]);
@@ -38,9 +34,9 @@ test("search is case- and diacritic-insensitive over title and director", () => 
   expect(ids(searchTitles(all, "  "))).toEqual(ids(all));
 });
 test("direction flips order; nulls stay last", () => {
-  expect(ids(sortTitles(all, "imdb", {}, "asc"))).toEqual(["a", "d", "c", "b"]);
-  expect(ids(sortTitles(all, "runtime", {}, "desc"))).toEqual(["a", "c", "d", "b"]);
-  expect(ids(sortTitles(all, "title", {}, "desc"))).toEqual(["c", "d", "a", "b"]);
+  expect(ids(sortTitles(all, "imdb", "asc"))).toEqual(["a", "d", "c", "b"]);
+  expect(ids(sortTitles(all, "runtime", "desc"))).toEqual(["a", "c", "d", "b"]);
+  expect(ids(sortTitles(all, "title", "desc"))).toEqual(["c", "d", "a", "b"]);
 });
 test("search matches genre, mood, keyword and year; every word must match", () => {
   const e = mk({ id: "e", title: "Heat", year: 1995, genres: ["Crime"], moods: ["tense"], keywords: ["heist"], directors: ["Michael Mann"] });

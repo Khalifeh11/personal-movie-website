@@ -1,7 +1,7 @@
 import { buildDeck } from "../lib/filters";
 import { parseQuery } from "../lib/hash";
 import { parseRoute } from "../lib/route";
-import type { Filters, Title, UserEntry } from "../lib/types";
+import type { Filters, Title } from "../lib/types";
 
 export interface DeckState {
   filters: Filters;
@@ -14,26 +14,23 @@ export type DeckAction =
   | { type: "setFilters"; filters: Partial<Filters> }
   | { type: "next" }
   | { type: "prev" }
-  | { type: "jump"; id: string }
-  | { type: "rebuild"; user: Record<string, UserEntry> };
+  | { type: "jump"; id: string };
 
-type User = Record<string, UserEntry>;
+export const DEFAULT_FILTERS: Filters = { type: "all", runtime: "any" };
 
-export const DEFAULT_FILTERS: Filters = { type: "all", runtime: "any", hideWatched: true };
-
-export function initDeck(titles: Title[], filters: Filters, user: User, seed: number): DeckState {
-  return { filters, deck: buildDeck(titles, filters, user, seed), index: 0, seed };
+export function initDeck(titles: Title[], filters: Filters, seed: number): DeckState {
+  return { filters, deck: buildDeck(titles, filters, seed), index: 0, seed };
 }
 
 /** Rebuild the deck, keeping the current title in view if it survives. */
-function rebuild(titles: Title[], s: DeckState, filters: Filters, user: User): DeckState {
+function rebuild(titles: Title[], s: DeckState, filters: Filters): DeckState {
   const currentId = s.deck[s.index]?.id;
-  const deck = buildDeck(titles, filters, user, s.seed);
+  const deck = buildDeck(titles, filters, s.seed);
   const kept = deck.findIndex((t) => t.id === currentId);
   return { ...s, filters, deck, index: kept >= 0 ? kept : 0 };
 }
 
-export function deckReducer(titles: Title[], user: User, s: DeckState, a: DeckAction): DeckState {
+export function deckReducer(titles: Title[], s: DeckState, a: DeckAction): DeckState {
   const n = s.deck.length;
   switch (a.type) {
     case "next":
@@ -45,9 +42,7 @@ export function deckReducer(titles: Title[], user: User, s: DeckState, a: DeckAc
       return i >= 0 ? { ...s, index: i } : s;
     }
     case "setFilters":
-      return rebuild(titles, s, { ...s.filters, ...a.filters }, user);
-    case "rebuild":
-      return rebuild(titles, s, s.filters, a.user);
+      return rebuild(titles, s, { ...s.filters, ...a.filters });
   }
 }
 
@@ -60,7 +55,5 @@ export function resolveInitialFilters(
   const fromStored = stored
     ? parseQuery(String(new URLSearchParams({ type: String(stored.type ?? ""), rt: String(stored.runtime ?? "") })))
     : {};
-  const hideWatched =
-    typeof stored?.hideWatched === "boolean" ? stored.hideWatched : DEFAULT_FILTERS.hideWatched;
-  return { ...DEFAULT_FILTERS, ...fromStored, hideWatched, ...parseRoute(hash, directors).filters };
+  return { ...DEFAULT_FILTERS, ...fromStored, ...parseRoute(hash, directors).filters };
 }

@@ -5,7 +5,6 @@ import type { Title } from "../lib/types";
 import { FactsRow } from "./FactsRow";
 import { DirectorLink } from "./ui/DirectorLink";
 import { Label } from "./ui/Label";
-import { UserControls } from "./UserControls";
 
 /** Titles longer than this drop a size so they don't stack 4+ lines deep. */
 const LONG_TITLE = 20;
@@ -18,7 +17,6 @@ interface HeroProps {
   /** The data-built reason for tonight's pick (`whyThis`); null hides the line. */
   why: string | null;
   onTrailer: () => void;
-  onWatched: (watched: boolean) => void;
 }
 
 /** Year, title, byline. On phones this sits over the still; on desktop it tops the full hero. */
@@ -53,7 +51,7 @@ interface HeroDetailsProps extends HeroProps {
 }
 
 /** Facts, actions, overview, "why this". */
-export function HeroDetails({ title, why, onTrailer, onWatched, facts = true, rise = true }: HeroDetailsProps) {
+export function HeroDetails({ title, why, onTrailer, facts = true, rise = true }: HeroDetailsProps) {
   const accent = title.moods[0] ? moodAccent(title.moods[0]) : "var(--color-fg-2)";
   return (
     <div key={title.id} className={rise ? "animate-rise" : ""}>
@@ -61,7 +59,6 @@ export function HeroDetails({ title, why, onTrailer, onWatched, facts = true, ri
       <div className={`flex flex-wrap gap-2 ${facts ? "mt-5" : ""}`}>
         {title.trailerKey && <button type="button" onClick={onTrailer} className={heroAction}>▶ Trailer</button>}
         <a href={title.imdbUrl} target="_blank" rel="noreferrer" className={heroAction}>IMDb ↗</a>
-        <UserControls id={title.id} onWatched={onWatched} />
       </div>
       {title.overview && <p className="mt-5 max-w-[520px] text-sm leading-relaxed text-fg-2">{title.overview}</p>}
       {why && (

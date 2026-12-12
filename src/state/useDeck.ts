@@ -1,34 +1,19 @@
 import { useCallback, useEffect, useMemo, useReducer } from "react";
 import { directorsOf } from "../lib/directors";
 import { daySeed } from "../lib/shuffle";
-import type { Filters, Title, UserEntry } from "../lib/types";
+import type { Filters, Title } from "../lib/types";
 import { deckReducer, initDeck, resolveInitialFilters, type DeckAction, type DeckState } from "./deck";
 import { readStored } from "./usePersistedState";
 
 export const FILTERS_KEY = "tonight.filters.v1";
 
-export function useDeck(titles: Title[], user: Record<string, UserEntry>) {
+export function useDeck(titles: Title[]) {
   const directors = useMemo(() => directorsOf(titles), [titles]);
-  // The latest user entries ride along in reducer state so the reducer stays pure.
   const [state, dispatch] = useReducer(
-    (s: DeckState & { user: Record<string, UserEntry> }, a: DeckAction) => {
-      const nextUser = a.type === "rebuild" ? a.user : s.user;
-      return { ...deckReducer(titles, nextUser, s, a), user: nextUser };
-    },
+    (s: DeckState, a: DeckAction) => deckReducer(titles, s, a),
     null,
-    () => ({
-      ...initDeck(
-        titles,
-        resolveInitialFilters(location.hash, readStored<Partial<Filters>>(FILTERS_KEY), directors),
-        user,
-        daySeed(),
-      ),
-      user,
-    }),
+    () => initDeck(titles, resolveInitialFilters(location.hash, readStored<Partial<Filters>>(FILTERS_KEY), directors), daySeed()),
   );
-
-  // Watched state arrives async / changes → rebuild, keeping the current film if it survives.
-  useEffect(() => dispatch({ type: "rebuild", user }), [user]);
 
   // Persist filters; the URL is mirrored by useRoute.
   useEffect(() => {

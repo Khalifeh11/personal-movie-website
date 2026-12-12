@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { buildDeck, formatRuntime, inMood, matches, runtimeBand } from "./filters";
-import { F, mk, U } from "./testUtils";
+import { F, mk } from "./testUtils";
 
 test("runtime bands", () => {
   expect(runtimeBand(99)).toBe("short");
@@ -12,9 +12,9 @@ test("runtime bands", () => {
 
 test("null runtime passes any, fails ranged bands", () => {
   const t = mk({ runtime: null });
-  expect(matches(t, F({ runtime: "any" }), {})).toBe(true);
+  expect(matches(t, F({ runtime: "any" }))).toBe(true);
   for (const r of ["short", "mid", "long"] as const) {
-    expect(matches(t, F({ runtime: r }), {}), r).toBe(false);
+    expect(matches(t, F({ runtime: r })), r).toBe(false);
   }
 });
 
@@ -29,23 +29,16 @@ test("inMood: all matches everything, a mood any title tagged with it", () => {
 describe("matches", () => {
   const t = mk({ id: "tt1", moods: ["tense"], type: "Series" });
   test("type filter", () => {
-    expect(matches(t, F({ type: "Series" }), {})).toBe(true);
-    expect(matches(t, F({ type: "Movie" }), {})).toBe(false);
-  });
-  test("hideWatched", () => {
-    const user = { tt1: U({ watched: true }) };
-    expect(matches(t, F({ hideWatched: true }), user)).toBe(false);
-    expect(matches(t, F({ hideWatched: false }), user)).toBe(true);
-    expect(matches(t, F({ hideWatched: true }), {})).toBe(true);
+    expect(matches(t, F({ type: "Series" }))).toBe(true);
+    expect(matches(t, F({ type: "Movie" }))).toBe(false);
   });
 });
 
 test("buildDeck is seeded and can be empty", () => {
   const ts = [mk({ id: "a" }), mk({ id: "b" }), mk({ id: "c" })];
-  expect(buildDeck(ts, F(), {}, 1)).toEqual(buildDeck(ts, F(), {}, 1));
-  expect(buildDeck(ts, F(), {}, 1)).toHaveLength(3);
-  const allWatched = Object.fromEntries(ts.map((t) => [t.id, U({ watched: true })]));
-  expect(buildDeck(ts, F({ hideWatched: true }), allWatched, 1)).toEqual([]);
+  expect(buildDeck(ts, F(), 1)).toEqual(buildDeck(ts, F(), 1));
+  expect(buildDeck(ts, F(), 1)).toHaveLength(3);
+  expect(buildDeck(ts, F({ type: "Series" }), 1)).toEqual([]);
 });
 
 test("formatRuntime", () => {

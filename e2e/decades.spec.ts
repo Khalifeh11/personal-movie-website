@@ -57,21 +57,6 @@ test("an unknown decade redirects home", async ({ page }) => {
   await expect(page).toHaveURL(/#\/$/);
 });
 
-test("a decade emptied by Hide watched shows 0 films and keeps the chart", async ({ page }) => {
-  await page.goto("/#/decades/1930");
-  await expect(count(page)).toHaveText("1 film");
-  await page.evaluate(() => {
-    const entry = { watched: true, rating: null, note: "", updatedAt: "2026-10-30T00:00:00.000Z" };
-    localStorage.setItem("tonight.userData.v1", JSON.stringify({ tt0020629: entry }));
-  });
-  await page.reload();
-  await page.goto("/#/decades/1930");
-  // The empty state is an h1 too, so match the band's by text.
-  await expect(page.locator("h1", { hasText: "1930s" })).toBeVisible();
-  await expect(count(page)).toHaveText("0 films");
-  await expect(page.getByTestId("decade-chart")).toBeVisible();
-});
-
 test("Back restores the decade list's scroll", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => (location.hash = "#/decades/2010"));

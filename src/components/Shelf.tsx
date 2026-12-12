@@ -1,18 +1,17 @@
 import { countLabel } from "../lib/moodTiles";
 import type { Shelf as ShelfData } from "../lib/shelves";
-import type { Title, UserEntry } from "../lib/types";
+import type { Title } from "../lib/types";
 import { Label } from "./ui/Label";
 import { PosterCell } from "./ui/PosterCell";
 
 interface ShelfProps {
   shelf: ShelfData;
-  entries: Record<string, UserEntry>;
   onOpen: (t: Title) => void;
   onSeeAll: () => void;
 }
 
 /** One home shelf: heading row (title, count, See all) over a horizontal poster rail. */
-export function Shelf({ shelf, entries, onOpen, onSeeAll }: ShelfProps) {
+export function Shelf({ shelf, onOpen, onSeeAll }: ShelfProps) {
   const headingId = `shelf-${shelf.id}`;
   return (
     <section aria-labelledby={headingId} className="mb-12 last:mb-0">
@@ -35,7 +34,6 @@ export function Shelf({ shelf, entries, onOpen, onSeeAll }: ShelfProps) {
           <PosterCell
             key={t.id}
             title={t}
-            dimmed={Boolean(entries[t.id]?.watched)}
             accent="#FFFFFF"
             onOpen={onOpen}
             className="w-[110px] flex-none snap-start md:w-[118px]"

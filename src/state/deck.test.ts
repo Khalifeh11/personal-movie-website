@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { F, mk, U } from "../lib/testUtils";
+import { F, mk } from "../lib/testUtils";
 import { deckReducer, initDeck, resolveInitialFilters } from "./deck";
 
 const titles = [
@@ -9,59 +9,58 @@ const titles = [
   mk({ id: "d", runtime: 120 }),
   mk({ id: "e", runtime: 150 }),
 ];
-const start = (f = F()) => initDeck(titles, f, {}, 7);
+const start = (f = F()) => initDeck(titles, f, 7);
 const ids = (s: ReturnType<typeof start>) => s.deck.map((t) => t.id);
 
 describe("deckReducer", () => {
   test("next/prev wrap around", () => {
     let s = start();
     expect(s.deck).toHaveLength(5);
-    s = deckReducer(titles, {}, s, { type: "prev" });
+    s = deckReducer(titles, s, { type: "prev" });
     expect(s.index).toBe(4);
-    s = deckReducer(titles, {}, s, { type: "next" });
+    s = deckReducer(titles, s, { type: "next" });
     expect(s.index).toBe(0);
   });
 
   test("setFilters keeps current title if still present, else resets to 0", () => {
     let s = start();
     const shortIdx = s.deck.findIndex((t) => t.runtime! < 100);
-    s = deckReducer(titles, {}, s, { type: "jump", id: s.deck[shortIdx].id });
+    s = deckReducer(titles, s, { type: "jump", id: s.deck[shortIdx].id });
     const currentId = s.deck[s.index].id;
-    s = deckReducer(titles, {}, s, { type: "setFilters", filters: { runtime: "short" } });
+    s = deckReducer(titles, s, { type: "setFilters", filters: { runtime: "short" } });
     expect(s.deck[s.index].id).toBe(currentId);
     expect(s.filters.runtime).toBe("short");
-    s = deckReducer(titles, {}, s, { type: "setFilters", filters: { runtime: "long" } });
+    s = deckReducer(titles, s, { type: "setFilters", filters: { runtime: "long" } });
     expect(ids(s)).toEqual(["e"]);
     expect(s.index).toBe(0);
   });
 
   test("jump sets index to that id; unknown id is ignored", () => {
     let s = start();
-    s = deckReducer(titles, {}, s, { type: "jump", id: "d" });
+    s = deckReducer(titles, s, { type: "jump", id: "d" });
     expect(s.deck[s.index].id).toBe("d");
     const before = s.index;
-    s = deckReducer(titles, {}, s, { type: "jump", id: "zzz" });
+    s = deckReducer(titles, s, { type: "jump", id: "zzz" });
     expect(s.index).toBe(before);
   });
 
-  test("rebuild with everything watched + hideWatched → empty deck, index 0, next is safe", () => {
-    const all = Object.fromEntries(titles.map((t) => [t.id, U({ watched: true })]));
-    let s = start(F({ hideWatched: true }));
-    s = deckReducer(titles, all, s, { type: "rebuild", user: all });
+  test("filters that match nothing → empty deck, index 0, next is safe", () => {
+    let s = start();
+    s = deckReducer(titles, s, { type: "setFilters", filters: { type: "Series" } });
     expect(s.deck).toEqual([]);
     expect(s.index).toBe(0);
-    s = deckReducer(titles, all, s, { type: "next" });
+    s = deckReducer(titles, s, { type: "next" });
     expect(s.index).toBe(0);
   });
 });
 
 describe("resolveInitialFilters", () => {
-  const defaults = { type: "all", runtime: "any", hideWatched: true };
+  const defaults = { type: "all", runtime: "any" };
   test("defaults when nothing stored", () => {
     expect(resolveInitialFilters("", null)).toEqual(defaults);
   });
   test("stored used when no hash", () => {
-    expect(resolveInitialFilters("", { runtime: "long", hideWatched: false })).toEqual({ ...defaults, runtime: "long", hideWatched: false });
+    expect(resolveInitialFilters("", { runtime: "long" })).toEqual({ ...defaults, runtime: "long" });
   });
   test("hash wins over stored for the keys it has", () => {
     expect(resolveInitialFilters("#/mood/feel-good?rt=short", { runtime: "long", type: "Series" })).toEqual({ ...defaults, runtime: "short", type: "Series" });

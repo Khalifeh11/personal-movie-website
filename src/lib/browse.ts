@@ -4,7 +4,7 @@ import { inMood } from "./filters";
 import { moodLabel } from "./moods";
 import { fold, rankTitles } from "./search";
 import { SHELF_HEADINGS, shelfTitles, type ShelfId } from "./shelves";
-import type { MoodFilter, Title, UserEntry } from "./types";
+import type { MoodFilter, Title } from "./types";
 
 /** What a browse page lists: everything in a mood, everything by a director, a home shelf's set, a decade's titles, or a search's matches. */
 export type Scope =
@@ -47,7 +47,7 @@ export function defaultSort(scope: Scope): SortKey {
   return scope.shelf === "short" ? "runtime" : "added";
 }
 
-export type SortKey = "imdb" | "year" | "runtime" | "added" | "title" | "mine";
+export type SortKey = "imdb" | "year" | "runtime" | "added" | "title";
 export type SortDir = "asc" | "desc";
 
 export const SORTS: { key: SortKey; label: string; dir: SortDir }[] = [
@@ -56,7 +56,6 @@ export const SORTS: { key: SortKey; label: string; dir: SortDir }[] = [
   { key: "runtime", label: "Runtime", dir: "asc" },
   { key: "added", label: "Added", dir: "asc" },
   { key: "title", label: "Title", dir: "asc" },
-  { key: "mine", label: "Your rating", dir: "desc" },
 ];
 
 /** The direction a key starts in when picked. */
@@ -66,24 +65,21 @@ export const defaultDir = (key: SortKey): SortDir => SORTS.find((s) => s.key ===
 export const defaultDirFor = (scope: Scope, key: SortKey): SortDir =>
   scope.kind === "decade" && key === "year" ? "asc" : defaultDir(key);
 
-type User = Record<string, UserEntry>;
-
-const NUMERIC: Record<Exclude<SortKey, "title">, (t: Title, u: User) => number | null> = {
+const NUMERIC: Record<Exclude<SortKey, "title">, (t: Title) => number | null> = {
   imdb: (t) => t.imdbRating,
   year: (t) => t.year,
   runtime: (t) => t.runtime,
   added: (t) => (t.added ? Date.parse(t.added) : null),
-  mine: (t, u) => u[t.id]?.rating ?? null,
 };
 
 /** Nulls always sort last whatever the direction; ties keep input order. */
-export function sortTitles(ts: Title[], key: SortKey, user: User, dir: SortDir = defaultDir(key)): Title[] {
+export function sortTitles(ts: Title[], key: SortKey, dir: SortDir = defaultDir(key)): Title[] {
   const sign = dir === "asc" ? 1 : -1;
   if (key === "title") return [...ts].sort((x, y) => x.title.localeCompare(y.title) * sign);
   const get = NUMERIC[key];
   return [...ts].sort((x, y) => {
-    const a = get(x, user);
-    const b = get(y, user);
+    const a = get(x);
+    const b = get(y);
     if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
     return (a - b) * sign;
   });

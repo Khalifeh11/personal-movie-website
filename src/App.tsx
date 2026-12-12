@@ -15,27 +15,15 @@ import { scopeKey, type Scope } from "./lib/browse";
 import { directorsOf } from "./lib/directors";
 import { moodTiles } from "./lib/moodTiles";
 import type { Title } from "./lib/types";
-import { LocalStorageUserData } from "./lib/userData";
 import { whyThis } from "./lib/whyThis";
 import { useDeck } from "./state/useDeck";
 import { useRoute } from "./state/useRoute";
 import { loadView, routeKey, saveView } from "./state/viewState";
-import { UserDataContext, useUserData } from "./state/useUserData";
 
 const titles = titlesJson as Title[];
 const directors = directorsOf(titles);
 
 export default function App() {
-  const store = useMemo(() => new LocalStorageUserData(localStorage), []);
-  return (
-    <UserDataContext.Provider value={store}>
-      <Site />
-    </UserDataContext.Provider>
-  );
-}
-
-function Site() {
-  const { store, entries } = useUserData();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
   const [trailerFor, setTrailerFor] = useState<Title | null>(null);
@@ -45,7 +33,7 @@ function Site() {
   // A card opened from search sits over whatever page you're on.
   const [cardFor, setCardFor] = useState<Title | null>(null);
   // The deck lives for the whole session so the hero keeps its place across routes.
-  const { state, current, dispatch, setFilters } = useDeck(titles, entries);
+  const { state, current, dispatch, setFilters } = useDeck(titles);
   const { route, navigate } = useRoute(state.filters, directors);
   // A route change (incl. browser Back) closes the trailer, search and its card rather than leaving them over another page.
   const [trailerRoute, setTrailerRoute] = useState(route);
@@ -104,7 +92,6 @@ function Site() {
           decade={route.decade}
           titles={titles}
           filters={state.filters}
-          onFilters={setFilters}
           onTrailer={setTrailerFor}
           navigate={navigate}
           active={!trailerFor && !filtersOpen && !searchOpen && !cardFor}
@@ -118,12 +105,11 @@ function Site() {
           viewKey={routeKey(route)}
           titles={titles}
           filters={state.filters}
-          onFilters={setFilters}
           onTrailer={setTrailerFor}
         />
       )}
       <SearchPalette open={searchOpen} onClose={closeSearch} titles={titles} onNavigate={navigate} onOpenTitle={setCardFor} />
-      <TitleCard title={cardFor} onClose={() => setCardFor(null)} onTrailer={setTrailerFor} onWatched={() => {}} />
+      <TitleCard title={cardFor} onClose={() => setCardFor(null)} onTrailer={setTrailerFor} />
       <TrailerOverlay title={trailerFor} onClose={closeTrailer} />
       <FiltersDrawer
         open={filtersOpen}
@@ -131,7 +117,6 @@ function Site() {
         filters={state.filters}
         onChange={setFilters}
         matchCount={state.deck.length}
-        store={store}
       />
     </div>
   );

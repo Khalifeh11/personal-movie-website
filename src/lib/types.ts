@@ -43,12 +43,4 @@ export interface Title {
 export interface Filters {
   type: TypeFilter;
   runtime: RuntimeBand;
-  hideWatched: boolean;
-}
-
-export interface UserEntry {
-  watched: boolean;
-  rating: number | null;
-  note: string;
-  updatedAt: string;
 }

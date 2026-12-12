@@ -8,20 +8,18 @@ import { action } from "./ui/actionClass";
 import { FadeImg } from "./ui/FadeImg";
 import { MoodDot } from "./ui/MoodDot";
 import { Overlay } from "./ui/Overlay";
-import { UserControls } from "./UserControls";
 
 interface TitleCardProps {
   title: Title | null;
   onClose: () => void;
   onTrailer: (t: Title) => void;
-  onWatched: (id: string, watched: boolean) => void;
 }
 
 /**
  * Everything a row holds plus the backdrop, in one card: a centred 720px panel on desktop, a
  * bottom sheet on phones. Trailer opens in the app-level overlay above it.
  */
-export function TitleCard({ title: t, onClose, onTrailer, onWatched }: TitleCardProps) {
+export function TitleCard({ title: t, onClose, onTrailer }: TitleCardProps) {
   return (
     <Overlay open={Boolean(t)} onClose={onClose} label={t?.title ?? ""} closeClassName="hidden md:block">
       {t && (
@@ -73,7 +71,6 @@ export function TitleCard({ title: t, onClose, onTrailer, onWatched }: TitleCard
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {t.trailerKey && <button type="button" onClick={() => onTrailer(t)} className={action}>▶ Trailer</button>}
                 <a href={t.imdbUrl} target="_blank" rel="noreferrer" className={action}>IMDb ↗</a>
-                <UserControls id={t.id} onWatched={(w) => onWatched(t.id, w)} />
               </div>
             </div>
           </div>

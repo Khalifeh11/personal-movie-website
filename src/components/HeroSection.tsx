@@ -62,8 +62,6 @@ export function HeroSection({ state, current, why, dispatch, active, onTrailer }
 
   const hasDeck = state.deck.length > 0;
   const tint = { "--tint": tintOf(current) } as CSSProperties;
-  // Advance first so the store's rebuild keeps us on the next film instead of jumping to the start.
-  const onWatched = (w: boolean) => w && state.filters.hideWatched && dispatch({ type: "next" });
 
   if (!wide) {
     return (
@@ -87,7 +85,7 @@ export function HeroSection({ state, current, why, dispatch, active, onTrailer }
         </div>
         <div className="px-5 pb-10 pt-6">
           {current ? (
-            <HeroDetails title={current} why={why} onTrailer={() => onTrailer(current)} onWatched={onWatched} facts={false} rise={false} />
+            <HeroDetails title={current} why={why} onTrailer={() => onTrailer(current)} facts={false} rise={false} />
           ) : (
             <EmptyState hint="Loosen the filters." />
           )}
@@ -110,7 +108,7 @@ export function HeroSection({ state, current, why, dispatch, active, onTrailer }
       )}
       <div className="absolute bottom-10 left-[120px] right-[300px] z-(--z-ui)">
         {current ? (
-          <Hero title={current} why={why} onTrailer={() => onTrailer(current)} onWatched={onWatched} />
+          <Hero title={current} why={why} onTrailer={() => onTrailer(current)} />
         ) : (
           <EmptyState hint="Loosen the filters." />
         )}

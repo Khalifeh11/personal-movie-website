@@ -118,38 +118,6 @@ test("a title without a trailer has no Trailer button", async ({ page }) => {
   await expect(rows(page).filter({ hasText: "Samurai Champloo" }).getByRole("button", { name: "▶ Trailer" })).toHaveCount(1);
 });
 
-test("marking watched keeps the row until you leave the page", async ({ page }) => {
-  await page.goto("/#/mood/tense");
-  const first = rows(page).first();
-  await first.getByRole("button", { name: "Watched" }).click();
-  await expect(rows(page)).toHaveCount(86);
-  await expect(first).toHaveAttribute("data-dimmed", "true");
-  await expect(first.getByRole("button", { name: "✓ Watched" })).toBeVisible();
-  await page.getByRole("button", { name: "Moods", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Feel-good" }).click();
-  await page.getByRole("button", { name: "Moods", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Tense" }).click();
-  await expect(rows(page)).toHaveCount(85);
-});
-
-test("your rating persists across reload", async ({ page }) => {
-  await page.goto("/#/mood/tense");
-  const stars = rows(page).first().getByRole("slider", { name: "Your rating" });
-  await stars.focus();
-  for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowRight");
-  await expect(stars).toHaveAttribute("aria-valuenow", "4.5");
-  await page.reload();
-  await expect(rows(page).first().getByRole("slider", { name: "Your rating" })).toHaveAttribute("aria-valuenow", "4.5");
-});
-
-test("a note saves on blur", async ({ page }) => {
-  await page.goto("/#/mood/tense");
-  await rows(page).first().getByRole("button", { name: "Note" }).click();
-  await page.getByRole("textbox", { name: "Note" }).fill("with popcorn");
-  await page.getByRole("heading", { level: 1 }).click();
-  await expect(rows(page).first().getByRole("button", { name: "Note •" })).toBeVisible();
-});
-
 test("following a link to a mood page starts at the top", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => scrollTo(0, 900));
@@ -278,7 +246,7 @@ test("poster click opens the title card; Esc closes it", async ({ page }) => {
   await expect(card).toBeVisible();
   await expect(card.getByRole("heading", { level: 2 })).toHaveText("Chernobyl");
   await expect(card).toContainText("The true story of one of the worst");
-  await expect(card.getByRole("button", { name: "Watched" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "IMDb ↗" })).toBeVisible();
   await expect(card.getByText("Tense")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
@@ -323,17 +291,6 @@ test("Back with the card and trailer open unlocks page scroll", async ({ page })
   await expect(page.locator("#moods")).toBeAttached();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-});
-
-test("rating in the card keeps keyboard focus on the stars", async ({ page }) => {
-  await page.goto("/#/mood/tense");
-  await rows(page).first().getByRole("button", { name: "Chernobyl", exact: true }).click();
-  const stars = page.getByRole("dialog", { name: "Chernobyl" }).getByRole("slider", { name: "Your rating" });
-  await stars.focus();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  await expect(stars).toHaveAttribute("aria-valuenow", "1");
-  await expect(stars).toBeFocused();
 });
 
 test("each row has one tab stop for opening the card", async ({ page }) => {

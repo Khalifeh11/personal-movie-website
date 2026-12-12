@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Filters, RuntimeBand, TypeFilter } from "../lib/types";
-import type { UserDataStore } from "../lib/userData";
 import { Label } from "./ui/Label";
 import { Pill } from "./ui/Pill";
 
@@ -10,7 +9,6 @@ interface FiltersDrawerProps {
   filters: Filters;
   onChange: (f: Partial<Filters>) => void;
   matchCount: number;
-  store: UserDataStore;
 }
 
 const TYPES: [TypeFilter, string][] = [["all", "All"], ["Movie", "Movies"], ["Series", "Series"]];
@@ -25,8 +23,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function FiltersDrawer({ open, onClose, filters, onChange, matchCount, store }: FiltersDrawerProps) {
-  const [message, setMessage] = useState<string | null>(null);
+export function FiltersDrawer({ open, onClose, filters, onChange, matchCount }: FiltersDrawerProps) {
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,23 +33,6 @@ export function FiltersDrawer({ open, onClose, filters, onChange, matchCount, st
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [open, onClose]);
-
-  const exportData = () => {
-    const url = URL.createObjectURL(new Blob([store.exportJson()], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "tonight-user-data.json" });
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const importData = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      await store.importJson(await file.text());
-      setMessage("Imported.");
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Import failed");
-    }
-  };
 
   return (
     <div
@@ -84,30 +64,10 @@ export function FiltersDrawer({ open, onClose, filters, onChange, matchCount, st
           <Pill key={v} active={filters.runtime === v} onClick={() => onChange({ runtime: v })}>{label}</Pill>
         ))}
       </Group>
-      <Group title="Watched">
-        <Pill active={filters.hideWatched} onClick={() => onChange({ hideWatched: !filters.hideWatched })}>Hide watched</Pill>
-      </Group>
 
       <p className="mt-7 text-xs text-fg-3">
         {matchCount} {matchCount === 1 ? "title matches" : "titles match"}
       </p>
-
-      <Group title="Your data">
-        <Pill onClick={exportData}>Export watched &amp; ratings</Pill>
-        <label className="cursor-pointer rounded-full border border-white/25 px-3.5 py-2 font-ui text-xs text-fg-2 hover:text-fg">
-          Import
-          <input
-            type="file"
-            accept=".json,application/json"
-            className="sr-only"
-            onChange={(e) => {
-              void importData(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-        </label>
-      </Group>
-      {message && <p role="status" className="mt-3 text-xs text-fg-2">{message}</p>}
     </div>
   );
 }

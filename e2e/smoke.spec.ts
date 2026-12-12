@@ -68,23 +68,6 @@ test("hero trailer opens in place and Esc closes it", async ({ page }) => {
   await expect(frame).toHaveCount(0);
 });
 
-test("marking the hero film watched moves to the next one", async ({ page }) => {
-  const h1 = page.locator("h1");
-  const first = await h1.textContent();
-  await page.locator("section[aria-label=\"Tonight's film\"]").getByRole("button", { name: "Watched" }).click();
-  await expect(h1).not.toHaveText(first!);
-});
-
-test("arrow keys on the hero rating change the rating, not the film", async ({ page }) => {
-  const h1 = page.locator("h1");
-  const first = await h1.textContent();
-  const stars = page.locator("section[aria-label=\"Tonight's film\"]").getByRole("slider", { name: "Your rating" });
-  await stars.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(stars).toHaveAttribute("aria-valuenow", "0.5");
-  await expect(h1).toHaveText(first!);
-});
-
 test("arrow keys do nothing to the hero while the trailer is open", async ({ page }) => {
   const trailer = page.locator("section[aria-label=\"Tonight's film\"]").getByRole("button", { name: "▶ Trailer" });
   for (let i = 0; i < 20 && !(await trailer.isVisible()); i++) await page.keyboard.press("ArrowRight");

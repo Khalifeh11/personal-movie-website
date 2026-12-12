@@ -6,7 +6,6 @@ import type { Route } from "../lib/route";
 import { tintOf } from "../lib/tint";
 import type { Filters, Title } from "../lib/types";
 import { useArrowKeys } from "../lib/useArrowKeys";
-import { useUserData } from "../state/useUserData";
 import { routeKey } from "../state/viewState";
 import { BrowsePage } from "./BrowsePage";
 import { DecadeBand } from "./DecadeBand";
@@ -16,7 +15,6 @@ interface DecadesPageProps {
   decade: Decade | null;
   titles: Title[];
   filters: Filters;
-  onFilters: (f: Partial<Filters>) => void;
   onTrailer: (t: Title) => void;
   navigate: (r: Route, opts?: { replace?: boolean }) => void;
   /** Page-wide arrow keys are live; false while an overlay or the filters drawer is open. */
@@ -25,9 +23,8 @@ interface DecadesPageProps {
 }
 
 /** The time machine: a band (still, decade, year chart) over the decade's titles. Band = scope + filters, never search. */
-export function DecadesPage({ decade, titles, filters, onFilters, onTrailer, navigate, active, today }: DecadesPageProps) {
-  const { entries } = useUserData();
-  const filtered = useMemo(() => titles.filter((t) => matches(t, filters, entries)), [titles, filters, entries]);
+export function DecadesPage({ decade, titles, filters, onTrailer, navigate, active, today }: DecadesPageProps) {
+  const filtered = useMemo(() => titles.filter((t) => matches(t, filters)), [titles, filters]);
   // Every decade empty under the filters: fall back to the busiest unfiltered one (the band says "0 films").
   const resolved = decade ?? busiestDecade(filtered) ?? busiestDecade(titles) ?? FIRST_YEAR;
   const counts = useMemo(() => yearCounts(filtered, today), [filtered, today]);
@@ -71,7 +68,6 @@ export function DecadesPage({ decade, titles, filters, onFilters, onTrailer, nav
         viewKey={routeKey({ name: "decades", decade: resolved })}
         titles={titles}
         filters={filters}
-        onFilters={onFilters}
         onTrailer={onTrailer}
         headless
       />

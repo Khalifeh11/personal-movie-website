@@ -8,7 +8,6 @@ import { FadeImg } from "./ui/FadeImg";
 interface FilmRowProps {
   n: number;
   title: Title;
-  dimmed: boolean;
   actions: ReactNode;
   /** Poster or title clicked: open the title card. */
   onOpen: (t: Title) => void;
@@ -51,12 +50,9 @@ export function Facts({ title: t, className = "", onNavigate }: FactsProps) {
   );
 }
 
-export function FilmRow({ n, title: t, dimmed, actions, onOpen }: FilmRowProps) {
+export function FilmRow({ n, title: t, actions, onOpen }: FilmRowProps) {
   return (
-    <article
-      data-dimmed={dimmed}
-      className={`flex gap-4 border-b border-white/10 py-7 transition-opacity md:gap-6 md:py-8 ${dimmed ? "opacity-45" : ""}`}
-    >
+    <article className="flex gap-4 border-b border-white/10 py-7 md:gap-6 md:py-8">
       <span className="w-8 flex-none font-display text-2xl leading-none text-fg-3 md:w-12 md:text-4xl">{pad(n)}</span>
       {/* Decorative duplicate of the title button for the mouse: one tab stop per row. */}
       <button type="button" tabIndex={-1} aria-hidden onClick={() => onOpen(t)} className={`${poster} overflow-hidden text-left`}>

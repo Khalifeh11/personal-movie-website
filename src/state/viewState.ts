@@ -25,7 +25,7 @@ export function keyOf(hash: string): string {
 }
 
 export function routeKey(r: Route): string {
-  return keyOf(serializeRoute(r, { type: "all", runtime: "any", hideWatched: false }));
+  return keyOf(serializeRoute(r, { type: "all", runtime: "any" }));
 }
 
 export function saveView(key: string, v: ViewState): void {

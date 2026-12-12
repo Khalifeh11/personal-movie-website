@@ -1,4 +1,4 @@
-import type { Filters, Title, UserEntry } from "./types";
+import type { Filters, Title } from "./types";
 
 export function mk(partial: Partial<Title> = {}): Title {
   return {
@@ -34,9 +34,5 @@ export function mk(partial: Partial<Title> = {}): Title {
 }
 
 export function F(partial: Partial<Filters> = {}): Filters {
-  return { type: "all", runtime: "any", hideWatched: false, ...partial };
-}
-
-export function U(partial: Partial<UserEntry> = {}): UserEntry {
-  return { watched: false, rating: null, note: "", updatedAt: "", ...partial };
+  return { type: "all", runtime: "any", ...partial };
 }
