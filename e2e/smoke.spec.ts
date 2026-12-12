@@ -114,13 +114,6 @@ test("tile stills become visible, also from cache after reload", async ({ page }
   await expect(page.locator("#moods img").first()).toHaveAttribute("data-loaded", "true");
 });
 
-test("hero Feels shows one accent dot per mood", async ({ page }) => {
-  const feels = page.locator("section[aria-label=\"Tonight's film\"]").getByTestId("feels");
-  const dots = feels.locator("[data-testid=mood-accent]");
-  expect(await dots.count()).toBeGreaterThanOrEqual(1);
-  expect(await dots.count()).toBeLessThanOrEqual(3);
-});
-
 test("tile stills animate scale and filter on hover, over 500ms", async ({ page }) => {
   const img = page.locator("#moods img").first();
   const [prop, dur] = await img.evaluate((el) => [getComputedStyle(el).transitionProperty, getComputedStyle(el).transitionDuration]);

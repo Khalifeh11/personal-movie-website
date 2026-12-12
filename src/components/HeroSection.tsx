@@ -68,12 +68,12 @@ export function HeroSection({ state, current, why, dispatch, active, onTrailer }
   if (!wide) {
     return (
       <section ref={section} aria-label="Tonight's film" className="relative" style={tint}>
-        {/* svh, not dvh: the still must not resize when the browser bar hides on scroll. */}
-        <div ref={still} data-testid="still" className="relative h-[64svh] overflow-hidden">
+        {/* svh, not dvh: the still must not resize when the browser bar hides on scroll. Grows past 64svh for long titles so they clear the nav. */}
+        <div ref={still} data-testid="still" className="relative flex min-h-[64svh] flex-col justify-end overflow-hidden pt-20">
           <Backdrop title={current} upcoming={upcoming} />
           {current && (
             // pb-4 leaves room for the title's 12px rise-in so it isn't clipped at the still's edge.
-            <div className="absolute inset-x-5 bottom-0 z-(--z-ui) pb-4">
+            <div className="relative z-(--z-ui) px-5 pb-4">
               <HeroTitle title={current} />
               <FactsRow title={current} />
             </div>
@@ -108,7 +108,7 @@ export function HeroSection({ state, current, why, dispatch, active, onTrailer }
           <RoundButton label="Next" onClick={() => dispatch({ type: "next" })} className="absolute right-11 top-1/2 z-(--z-ui) -translate-y-1/2"><ArrowIcon dir="right" /></RoundButton>
         </>
       )}
-      <div className="absolute bottom-10 left-[84px] right-[300px] z-(--z-ui)">
+      <div className="absolute bottom-10 left-[120px] right-[300px] z-(--z-ui)">
         {current ? (
           <Hero title={current} why={why} onTrailer={() => onTrailer(current)} onWatched={onWatched} />
         ) : (

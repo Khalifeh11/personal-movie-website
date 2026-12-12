@@ -7,6 +7,9 @@ import { DirectorLink } from "./ui/DirectorLink";
 import { Label } from "./ui/Label";
 import { UserControls } from "./UserControls";
 
+/** Titles longer than this drop a size so they don't stack 4+ lines deep. */
+const LONG_TITLE = 20;
+
 const heroAction =
   "rounded-full border border-white/25 px-3.5 py-2 font-ui text-[11px] uppercase tracking-ui text-fg-2 transition-colors hover:border-(--tint) hover:text-fg";
 
@@ -26,7 +29,7 @@ export function HeroTitle({ title }: { title: Title }) {
       {title.year && <div className="mb-2 text-xl tracking-[0.12em] text-fg-2">{title.year}</div>}
       <h1
         className="mb-4 font-display uppercase leading-[0.9] text-fg [text-shadow:0_10px_50px_rgb(0_0_0/0.7)]"
-        style={{ fontSize: "clamp(56px, 9vw, 124px)" }}
+        style={{ fontSize: title.title.length > LONG_TITLE ? "clamp(44px, 7vw, 96px)" : "clamp(56px, 9vw, 124px)" }}
       >
         {title.title}
       </h1>
