@@ -155,6 +155,17 @@ test("shelves scroll sideways without widening the page", async ({ page }) => {
   expect(await noHorizontalScroll(page)).toBe(true);
 });
 
+test("long feels on the still wrap short of the arrows", async ({ page }) => {
+  const feels = page.getByTestId("still").getByTestId("feels");
+  // Silence's three moods, the longest feels line in the list.
+  await feels.evaluate((el) => {
+    el.innerHTML = ["Thought-provoking", "True story", "Slow & quiet"].map((m) => `<span>${m}</span>`).join("");
+  });
+  const prev = (await page.getByRole("button", { name: "Previous" }).boundingBox())!;
+  const right = await feels.evaluate((el) => Math.max(...[...el.children].map((c) => c.getBoundingClientRect().right)));
+  expect(right).toBeLessThanOrEqual(prev.x);
+});
+
 test("shelf rails snap inside the page gutter, not at the screen edge", async ({ page }) => {
   const rail = page.getByRole("region", { name: "Under 90 minutes" }).getByTestId("rail");
   await rail.scrollIntoViewIfNeeded();

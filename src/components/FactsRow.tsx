@@ -5,7 +5,7 @@ import { moodLabel } from "../lib/moods";
 import type { Title } from "../lib/types";
 import { Label } from "./ui/Label";
 
-export function FactsRow({ title }: { title: Title }) {
+export function FactsRow({ title, className = "" }: { title: Title; className?: string }) {
   const feels = title.moods.length > 0 && (
     <span data-testid="feels" className="flex flex-wrap gap-x-3 gap-y-1">
       {title.moods.map((m) => (
@@ -20,7 +20,7 @@ export function FactsRow({ title }: { title: Title }) {
     ["Feels", feels],
   ];
   return (
-    <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-4 text-[13px] text-fg-2">
+    <dl className={`mt-5 flex flex-wrap gap-x-8 gap-y-4 text-[13px] text-fg-2 ${className}`}>
       {facts.filter(([, v]) => v).map(([k, v]) => (
         <div key={k}>
           <dt><Label muted className="text-[10px]">{k}</Label></dt>

@@ -73,7 +73,8 @@ export function HeroSection({ state, current, why, dispatch, active, onTrailer }
             // pb-4 leaves room for the title's 12px rise-in so it isn't clipped at the still's edge.
             <div className="relative z-(--z-ui) px-5 pb-4">
               <HeroTitle title={current} />
-              <FactsRow title={current} />
+              {/* The last fact (Feels) wraps short of the arrows pinned bottom-right. */}
+              <FactsRow title={current} className="[&>div:last-child]:pr-[84px]" />
             </div>
           )}
           {hasDeck && (
