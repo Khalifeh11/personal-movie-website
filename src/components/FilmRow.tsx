@@ -1,9 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 import { formatRuntime } from "../lib/filters";
-import { feelsLine, genreLine, ratingText } from "../lib/format";
+import { ratingText } from "../lib/format";
+import { metaItems } from "../lib/meta";
+import { moodLabel } from "../lib/moods";
 import type { Title } from "../lib/types";
 import { DirectorLink } from "./ui/DirectorLink";
 import { FadeImg } from "./ui/FadeImg";
+import { Joined } from "./ui/Joined";
 
 interface FilmRowProps {
   n: number;
@@ -23,29 +26,27 @@ interface FactsProps {
   onNavigate?: () => void;
 }
 
-/** year · director links · runtime · IMDb, each part optional, separated by " · ". */
+/** year · director links · runtime · IMDb, each part optional; lines break only between parts. */
 export function Facts({ title: t, className = "", onNavigate }: FactsProps) {
   const parts: ReactNode[] = [];
   if (t.year) parts.push(t.year);
   if (t.directors.length) {
+    // Several directors may wrap between names, never inside one.
     parts.push(
-      t.directors.map((d, i) => (
-        <Fragment key={d}>
-          {i > 0 && " & "}
-          <DirectorLink name={d} onNavigate={onNavigate} />
-        </Fragment>
-      )),
+      <span className="whitespace-normal">
+        {t.directors.map((d, i) => (
+          <Fragment key={d}>
+            {i > 0 && " & "}
+            <span className="whitespace-nowrap"><DirectorLink name={d} onNavigate={onNavigate} /></span>
+          </Fragment>
+        ))}
+      </span>,
     );
   }
   parts.push(formatRuntime(t), `IMDb ${ratingText(t)}`);
   return (
     <p className={className}>
-      {parts.map((p, i) => (
-        <Fragment key={i}>
-          {i > 0 && " · "}
-          {p}
-        </Fragment>
-      ))}
+      <Joined items={parts} />
     </p>
   );
 }
@@ -66,8 +67,7 @@ export function FilmRow({ n, title: t, actions, onOpen }: FilmRowProps) {
         </h2>
         <Facts title={t} className="text-sm text-fg-2 md:text-[15px]" />
         <p className="text-[13px] text-fg-3 md:text-sm">
-          {genreLine(t)}
-          {t.moods.length > 0 && ` · Feels: ${feelsLine(t)}`}
+          <Joined items={metaItems(t, (m) => moodLabel(m))} />
         </p>
         {t.overview && <p className="line-clamp-3 max-w-[640px] text-[15px] leading-relaxed text-fg-2 md:line-clamp-none md:text-base">{t.overview}</p>}
         <div className="mt-1.5 flex flex-wrap items-center gap-2">{actions}</div>

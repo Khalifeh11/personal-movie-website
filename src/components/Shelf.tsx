@@ -20,7 +20,8 @@ export function Shelf({ shelf, onOpen, onSeeAll }: ShelfProps) {
           <h2 id={headingId} className="font-display text-2xl uppercase leading-none md:text-3xl">
             {shelf.heading}
           </h2>
-          <Label muted>· {countLabel(shelf.count)}</Label>
+          {/* The dot only reads as a separator beside the heading; on phones the count wraps below it. */}
+          <Label muted><span className="max-md:hidden">· </span>{countLabel(shelf.count)}</Label>
         </div>
         <button type="button" onClick={onSeeAll} className="shrink-0 whitespace-nowrap">
           <Label className="transition-colors hover:text-fg">See all →</Label>
@@ -28,7 +29,7 @@ export function Shelf({ shelf, onOpen, onSeeAll }: ShelfProps) {
       </div>
       <div
         data-testid="rail"
-        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-11 md:px-11 [&::-webkit-scrollbar]:hidden"
+        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-11 md:scroll-px-11 md:px-11 [&::-webkit-scrollbar]:hidden"
       >
         {shelf.items.map((t) => (
           <PosterCell

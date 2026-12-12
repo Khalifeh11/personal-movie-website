@@ -155,6 +155,36 @@ test("shelves scroll sideways without widening the page", async ({ page }) => {
   expect(await noHorizontalScroll(page)).toBe(true);
 });
 
+test("shelf rails snap inside the page gutter, not at the screen edge", async ({ page }) => {
+  const rail = page.getByRole("region", { name: "Under 90 minutes" }).getByTestId("rail");
+  await rail.scrollIntoViewIfNeeded();
+  await rail.evaluate((el) => el.scrollBy({ left: 40 }));
+  await page.waitForTimeout(400);
+  // Leftmost poster still in view after the snap settles.
+  const left = await rail.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return Math.min(...[...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect().left).filter((x) => x >= r.left - 1));
+  });
+  expect(left).toBeGreaterThanOrEqual(19);
+});
+
+test("row facts and feels break between items, never inside one", async ({ page }) => {
+  await page.goto("/#/mood/slow-and-quiet");
+  const row = page.getByRole("article").filter({ hasText: "Baraka" });
+  await expect(row).toBeVisible();
+  const items = await row.evaluate((el) =>
+    // A span split across lines has client rects on more than one line (different tops).
+    [...el.querySelectorAll("span.whitespace-nowrap")].map((s) => ({
+      text: s.textContent,
+      lines: new Set([...s.getClientRects()].map((r) => Math.round(r.top))).size,
+    })),
+  );
+  expect(items.map((i) => i.text)).toContain("IMDb 8.5");
+  expect(items.filter((i) => i.lines > 1)).toEqual([]);
+  await expect(row).toContainText("IMDb 8.5");
+  await expect(row).toContainText("Feels: Dreamy · Slow & quiet");
+});
+
 test("a horizontal touch drag across the decade chart picks a decade without scrolling the page", async ({ page }) => {
   await page.goto("/#/decades/2010");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("2010s");

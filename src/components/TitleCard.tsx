@@ -1,11 +1,12 @@
-import { Fragment, type CSSProperties } from "react";
-import { genreLine } from "../lib/format";
+import type { CSSProperties } from "react";
+import { metaItems } from "../lib/meta";
 import { moodLabel } from "../lib/moods";
 import { tintOf } from "../lib/tint";
 import type { Title } from "../lib/types";
 import { Facts } from "./FilmRow";
 import { action } from "./ui/actionClass";
 import { FadeImg } from "./ui/FadeImg";
+import { Joined } from "./ui/Joined";
 import { MoodDot } from "./ui/MoodDot";
 import { Overlay } from "./ui/Overlay";
 
@@ -57,17 +58,14 @@ export function TitleCard({ title: t, onClose, onTrailer }: TitleCardProps) {
               <h2 className="font-display text-[30px] uppercase leading-none md:text-[32px]">{t.title}</h2>
               <Facts title={t} onNavigate={onClose} className="text-[15px] text-fg-2" />
               <p className="text-sm text-fg-3">
-                {genreLine(t)}
-                {t.moods.length > 0 && " · Feels: "}
-                {t.moods.map((m, i) => (
-                  <Fragment key={m}>
-                    {i > 0 && " · "}
-                    <span className="whitespace-nowrap">
+                <Joined
+                  items={metaItems(t, (m) => (
+                    <>
                       <MoodDot slug={m} className="mr-1.5 align-middle" />
                       {moodLabel(m)}
-                    </span>
-                  </Fragment>
-                ))}
+                    </>
+                  ))}
+                />
               </p>
               {t.overview && <p className="text-base leading-relaxed text-fg-2">{t.overview}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
