@@ -62,8 +62,10 @@ export function TitleCard({ title: t, onClose, onTrailer }: TitleCardProps) {
                 {t.moods.map((m, i) => (
                   <Fragment key={m}>
                     {i > 0 && " · "}
-                    <MoodDot slug={m} className="mr-1.5 align-middle" />
-                    {moodLabel(m)}
+                    <span className="whitespace-nowrap">
+                      <MoodDot slug={m} className="mr-1.5 align-middle" />
+                      {moodLabel(m)}
+                    </span>
                   </Fragment>
                 ))}
               </p>
